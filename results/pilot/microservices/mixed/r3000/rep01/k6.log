@@ -1,0 +1,1 @@
+rate=3000/s reqs=90002 p50=0.5ms p95=2.7ms p99=4.4ms erro=0.00% descartadas=0

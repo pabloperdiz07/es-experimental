@@ -1,0 +1,1 @@
+rate=200/s reqs=6001 p50=3.1ms p95=5.6ms p99=6.7ms erro=0.00% descartadas=0

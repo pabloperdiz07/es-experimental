@@ -1,0 +1,59 @@
+# Serviços comuns às duas arquiteturas. Sempre combinado com compose.monolith.yml OU compose.microservices.yml:
+#   docker compose -p shop-monolith -f infra/compose.base.yml -f infra/compose.monolith.yml up -d --wait
+#
+# Afinidade de CPU pensada para este host (lscpu): 0–15 = 8 P-cores com HT, 16–23 = 8 E-cores.
+#   CPUSET_DB   0-3   PostgreSQL
+#   CPUSET_APP  4-11  camada de aplicação (orçamento total de 4 CPUs nas duas arquiteturas)
+#   CPUSET_EDGE 12-15 NGINX (+ RabbitMQ nos microsserviços)
+#   16-21 gerador de carga (k6) e 22-23 coletor de métricas: definidos em bench/run_experiment.py
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - log_min_messages=warning
+    volumes:
+      - ./postgres:/docker-entrypoint-initdb.d:ro
+    # Dados em memória: elimina o ruído de I/O do disco do host e garante um banco novo a cada subida.
+    tmpfs:
+      - /var/lib/postgresql:size=1g
+    shm_size: 256m
+    cpuset: "${CPUSET_DB:-0-3}"
+    cpus: 2
+    mem_limit: 1536m
+    healthcheck:
+      # Via TCP: durante o initdb o servidor temporário só escuta no socket local.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 120s
+      start_interval: 250ms
+
+  gateway:
+    image: nginx:1.29.8-alpine
+    ports:
+      - "8080:8080"
+    sysctls:
+      net.core.somaxconn: 8192
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    cpuset: "${CPUSET_EDGE:-12-15}"
+    cpus: 1
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/nginx-health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+      start_interval: 250ms

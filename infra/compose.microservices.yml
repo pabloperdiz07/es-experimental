@@ -1,0 +1,128 @@
+# Tratamento B: microsserviços. Cinco containers que somam 4 CPUs e 2 GB, um banco (database) por serviço
+# no mesmo servidor PostgreSQL, eventos via RabbitMQ. O RabbitMQ fica fora do orçamento da aplicação e é
+# contabilizado separadamente como custo de infraestrutura da arquitetura.
+
+x-app: &app
+  init: true
+  cpuset: "${CPUSET_APP:-4-11}"
+  mem_limit: 400m
+  healthcheck:
+    test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+    interval: 30s
+    timeout: 3s
+    retries: 3
+    start_period: 60s
+    start_interval: 250ms
+
+x-env: &env
+  PORT: "3000"
+  DB_HOST: postgres
+  DB_POOL_SIZE: "8" # 5 serviços × 8 = 40 conexões (mesmo total do monólito)
+  LOG_LEVEL: ${LOG_LEVEL:-warn}
+  RABBITMQ_URL: amqp://shop:shop@rabbitmq:5672
+
+x-depends-db-mq: &depends-db-mq
+  postgres:
+    condition: service_healthy
+  rabbitmq:
+    condition: service_healthy
+
+services:
+  postgres:
+    environment:
+      DB_LAYOUT: microservices
+
+  rabbitmq:
+    image: rabbitmq:4.4.1-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: shop
+      RABBITMQ_DEFAULT_PASS: shop
+    # Mesmo critério do PostgreSQL: estado em memória (tmpfs) para tirar o ruído de I/O do disco do host.
+    # Filas e mensagens continuam duráveis/persistentes do ponto de vista do RabbitMQ.
+    tmpfs:
+      - /var/lib/rabbitmq:size=256m,uid=100,gid=101
+    cpuset: "${CPUSET_EDGE:-12-15}"
+    cpus: 2
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+      start_interval: 1s
+
+  catalog-service:
+    <<: *app
+    build: { context: .., dockerfile: infra/Dockerfile, args: { APP: catalog-service } }
+    image: shop/catalog-service:latest
+    cpus: 1
+    environment:
+      <<: *env
+      DB_NAME: catalog
+      DB_USER: catalog
+      DB_PASSWORD: catalog
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  inventory-service:
+    <<: *app
+    build: { context: .., dockerfile: infra/Dockerfile, args: { APP: inventory-service } }
+    image: shop/inventory-service:latest
+    cpus: 1
+    environment:
+      <<: *env
+      DB_NAME: inventory
+      DB_USER: inventory
+      DB_PASSWORD: inventory
+    depends_on: *depends-db-mq
+
+  orders-service:
+    <<: *app
+    build: { context: .., dockerfile: infra/Dockerfile, args: { APP: orders-service } }
+    image: shop/orders-service:latest
+    cpus: 1
+    environment:
+      <<: *env
+      DB_NAME: orders
+      DB_USER: orders
+      DB_PASSWORD: orders
+      CATALOG_URL: http://catalog-service:3000
+      INVENTORY_URL: http://inventory-service:3000
+    depends_on: *depends-db-mq
+
+  payments-service:
+    <<: *app
+    build: { context: .., dockerfile: infra/Dockerfile, args: { APP: payments-service } }
+    image: shop/payments-service:latest
+    cpus: 0.5
+    environment:
+      <<: *env
+      DB_NAME: payments
+      DB_USER: payments
+      DB_PASSWORD: payments
+      PAYMENT_DELAY_MS: ${PAYMENT_DELAY_MS:-0}
+    depends_on: *depends-db-mq
+
+  notifications-service:
+    <<: *app
+    build: { context: .., dockerfile: infra/Dockerfile, args: { APP: notifications-service } }
+    image: shop/notifications-service:latest
+    cpus: 0.5
+    environment:
+      <<: *env
+      DB_NAME: notifications
+      DB_USER: notifications
+      DB_PASSWORD: notifications
+    depends_on: *depends-db-mq
+
+  gateway:
+    volumes:
+      - ./nginx/microservices.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      catalog-service: { condition: service_healthy }
+      inventory-service: { condition: service_healthy }
+      orders-service: { condition: service_healthy }
+      payments-service: { condition: service_healthy }
+      notifications-service: { condition: service_healthy }

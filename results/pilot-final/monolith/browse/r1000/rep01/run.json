@@ -1,0 +1,51 @@
+{
+  "arch": "monolith",
+  "scenario": "browse",
+  "rate": 1000,
+  "rep": 1,
+  "warmup_s": 10,
+  "duration_s": 30,
+  "status": "ok",
+  "images": {
+    "monolith": "sha256:853623ca36fcf3c42f44f6b6823f5842ccce2521ae5f64bdc8c9c6d6325a8b88"
+  },
+  "t_infra_start": 1796471540.7492595,
+  "t_app_start": 1796471542.0568194,
+  "t_app_ready": 1796471543.8022354,
+  "startup_s": 1.7454159259796143,
+  "boot": [
+    {
+      "event": "ready",
+      "app": "monolith",
+      "pid": 15,
+      "uptimeMs": 491
+    },
+    {
+      "event": "ready",
+      "app": "monolith",
+      "pid": 16,
+      "uptimeMs": 494
+    },
+    {
+      "event": "ready",
+      "app": "monolith",
+      "pid": 18,
+      "uptimeMs": 498
+    },
+    {
+      "event": "ready",
+      "app": "monolith",
+      "pid": 17,
+      "uptimeMs": 503
+    }
+  ],
+  "t_idle_start": 1796471545.6383104,
+  "t_k6_start": 1796471555.6385422,
+  "t_k6_end": 1796471596.2058766,
+  "k6_exit_code": 0,
+  "k6_line": "rate=1000/s reqs=30002 p50=0.8ms p95=1.4ms p99=1.8ms erro=0.00% descartadas=0",
+  "window": [
+    1796471565.957,
+    1796471595.957
+  ]
+}

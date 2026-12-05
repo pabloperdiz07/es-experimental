@@ -1,0 +1,47 @@
+{
+  "kernel": "6.18.44-1-lts",
+  "cpu_model": "",
+  "cpu_count": 24,
+  "mem_total_kb": 15953824,
+  "docker": "29.7.2",
+  "compose": "5.4.0",
+  "cpu_governor": {
+    "driver": "intel_pstate",
+    "governor": "performance",
+    "energy_performance_preference": "performance",
+    "no_turbo": "0"
+  },
+  "images": {
+    "monolith": "sha256:853623ca36fcf3c42f44f6b6823f5842ccce2521ae5f64bdc8c9c6d6325a8b88",
+    "catalog-service": "sha256:15fd0f80a5dac85dda1da01a6b2b74384a26f97457f0541d324f0a041b42d3c2",
+    "inventory-service": "sha256:72730e81547f884e241ac44111adfff1954711a5097dc0fd0b2c7e5f4cccf0af",
+    "orders-service": "sha256:14ab7021655755a8d73986b8340bc050b352c44d02ff1c9fbca718a048134520",
+    "payments-service": "sha256:e0ea3f4d0285994211ac91d62e978aa257c58d17b174f44d5301afe883cc3cb2",
+    "notifications-service": "sha256:79f97b0a3379a7121eb770514043819d17df12719228aa9d2cdb0655e23457ce"
+  },
+  "config": {
+    "seed": 42,
+    "repetitions": 1,
+    "warmup": "10s",
+    "duration": "30s",
+    "idle_seconds": 10,
+    "settle_timeout_seconds": 60,
+    "architectures": [
+      "monolith",
+      "microservices"
+    ],
+    "k6_image": "grafana/k6:2.4.0",
+    "k6_cpuset": "16-21",
+    "runner_cpus": "22-23",
+    "rates": {
+      "browse": [
+        1000,
+        3000
+      ],
+      "checkout": [
+        250,
+        750
+      ]
+    }
+  }
+}

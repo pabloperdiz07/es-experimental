@@ -1,0 +1,32 @@
+# Parâmetros do experimento principal (python3 bench/run_experiment.py run).
+#
+# Desenho mínimo viável (05/12/2026), por restrição de tempo; justificativa e desvios em docs/desenho-experimental.md:
+#   2 arquiteturas × 2 cenários (browse, checkout) × 2 taxas × 10 repetições = 80 execuções, ≈ 3h50.
+#   O cenário misto saiu do desenho; o script bench/k6/mixed.js continua no repositório.
+#
+# Calibração original em 04/12/2026 (results/calibration/, governor powersave):
+#   browse    microsserviços saturam em ~3900 req/s (catalog-service no teto de 1 CPU);
+#             monólito estável até 8000, satura entre 8000 e 10000
+#             (refeito após corrigir o limite de descritores do NGINX: *-browse-pos-correcao-nginx)
+#   checkout  as duas saturam entre 800 e 1200 req/s (PostgreSQL perto do teto de 2 CPUs)
+#   mixed     nenhuma saturou até 3600 req/s
+# Critério das taxas: ~25–30% (baixa) e ~75–85% (alta) da saturação do tratamento mais fraco, sem encostar no colapso.
+# Confirmação com governor performance: results/calibration-performance/ (passo 4 do docs/roteiro-execucao.md).
+# Recalibre se mudar o hardware, os limites de CPU ou o governor da CPU.
+
+seed = 42                 # embaralhamento da ordem das execuções e semente do k6
+repetitions = 10          # execuções por célula (arquitetura × cenário × taxa); não reduza abaixo de 8 (ver desenho, seção 5)
+warmup = "30s"            # aquecimento (JIT, pools de conexão, caches); fora da medição
+duration = "2m"           # janela de medição
+idle_seconds = 10         # amostra de memória ociosa, antes da carga
+settle_timeout_seconds = 60  # espera máxima para pedidos PENDING concluírem após a carga
+
+architectures = ["monolith", "microservices"]
+
+k6_image = "grafana/k6:2.4.0"
+k6_cpuset = "16-21"       # E-cores: o gerador de carga não disputa CPU com o sistema sob teste
+runner_cpus = "22-23"     # afinidade do próprio runner/coletor
+
+[rates] # iterações por segundo (modelo de carga aberto); cenário ausente aqui = cenário fora do desenho
+browse = [1000, 3000]
+checkout = [250, 750]

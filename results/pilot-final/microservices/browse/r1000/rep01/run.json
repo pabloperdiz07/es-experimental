@@ -1,0 +1,61 @@
+{
+  "arch": "microservices",
+  "scenario": "browse",
+  "rate": 1000,
+  "rep": 1,
+  "warmup_s": 10,
+  "duration_s": 30,
+  "status": "ok",
+  "images": {
+    "catalog-service": "sha256:15fd0f80a5dac85dda1da01a6b2b74384a26f97457f0541d324f0a041b42d3c2",
+    "inventory-service": "sha256:72730e81547f884e241ac44111adfff1954711a5097dc0fd0b2c7e5f4cccf0af",
+    "orders-service": "sha256:14ab7021655755a8d73986b8340bc050b352c44d02ff1c9fbca718a048134520",
+    "payments-service": "sha256:e0ea3f4d0285994211ac91d62e978aa257c58d17b174f44d5301afe883cc3cb2",
+    "notifications-service": "sha256:79f97b0a3379a7121eb770514043819d17df12719228aa9d2cdb0655e23457ce"
+  },
+  "t_infra_start": 1796471247.2122378,
+  "t_app_start": 1796471248.9883285,
+  "t_app_ready": 1796471251.3901565,
+  "startup_s": 2.4018280506134033,
+  "boot": [
+    {
+      "event": "ready",
+      "app": "catalog-service",
+      "pid": 7,
+      "uptimeMs": 445
+    },
+    {
+      "event": "ready",
+      "app": "orders-service",
+      "pid": 7,
+      "uptimeMs": 555
+    },
+    {
+      "event": "ready",
+      "app": "notifications-service",
+      "pid": 7,
+      "uptimeMs": 959
+    },
+    {
+      "event": "ready",
+      "app": "inventory-service",
+      "pid": 7,
+      "uptimeMs": 502
+    },
+    {
+      "event": "ready",
+      "app": "payments-service",
+      "pid": 7,
+      "uptimeMs": 973
+    }
+  ],
+  "t_idle_start": 1796471253.2667341,
+  "t_k6_start": 1796471263.2669501,
+  "t_k6_end": 1796471303.8713014,
+  "k6_exit_code": 0,
+  "k6_line": "rate=1000/s reqs=30002 p50=0.7ms p95=1.2ms p99=1.3ms erro=0.00% descartadas=0",
+  "window": [
+    1796471273.589,
+    1796471303.589
+  ]
+}

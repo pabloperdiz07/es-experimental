@@ -1,0 +1,73 @@
+{
+  "arch": "microservices",
+  "scenario": "checkout",
+  "rate": 400,
+  "rep": 0,
+  "warmup_s": 10,
+  "duration_s": 30,
+  "status": "ok",
+  "images": {
+    "catalog-service": "sha256:73dd7a937662c1586e5a3173aa9cf1c8b4a4ef433058880e2b9424f2c42080f3",
+    "inventory-service": "sha256:bcd58e395556a03115c2f407b32522fa1b388d5fb6d05f10f2ae799b80ce65b0",
+    "orders-service": "sha256:83700be9c161ead7fc0c51f8c6851aa8f23735c89f0400c1be1f80a98a20bddc",
+    "payments-service": "sha256:ebf8970676f5f6164a17a8ab203a45188b98c5a483dce6fcdb18c0b7d95fb48d",
+    "notifications-service": "sha256:381a697d3442c890eafdae2b80573d7d2a0ee9d065d37d3febee5c407b7fd856"
+  },
+  "t_infra_start": 1796358059.2934952,
+  "t_app_start": 1796358061.2179844,
+  "t_app_ready": 1796358063.6971507,
+  "startup_s": 2.479166269302368,
+  "boot": [
+    {
+      "event": "ready",
+      "app": "inventory-service",
+      "pid": 8,
+      "uptimeMs": 516
+    },
+    {
+      "event": "ready",
+      "app": "orders-service",
+      "pid": 7,
+      "uptimeMs": 565
+    },
+    {
+      "event": "ready",
+      "app": "catalog-service",
+      "pid": 7,
+      "uptimeMs": 481
+    },
+    {
+      "event": "ready",
+      "app": "payments-service",
+      "pid": 7,
+      "uptimeMs": 1063
+    },
+    {
+      "event": "ready",
+      "app": "notifications-service",
+      "pid": 7,
+      "uptimeMs": 1001
+    }
+  ],
+  "t_idle_start": 1796358065.6845276,
+  "t_k6_start": 1796358075.6847115,
+  "t_k6_end": 1796358116.270265,
+  "k6_exit_code": 0,
+  "k6_line": "rate=400/s reqs=12000 p50=3.1ms p95=4.8ms p99=7.3ms erro=0.00% descartadas=0",
+  "window": [
+    1796358085.973,
+    1796358115.973
+  ],
+  "consistency": {
+    "settle_s": 0.17234587669372559,
+    "orders": 11995,
+    "pending": 0,
+    "paid": 10826,
+    "cancelled": 1169,
+    "ms_p50": 1.68,
+    "ms_p95": 2.888299999999999,
+    "ms_p99": 21.330839999999636,
+    "ms_avg": 2.304808753647353,
+    "ms_max": 89.237
+  }
+}

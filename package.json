@@ -1,0 +1,52 @@
+{
+  "name": "shop-arch-experiment",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Monólito modular × microsserviços: o mesmo domínio de e-commerce em duas arquiteturas, para um experimento controlado.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "for app in monolith catalog-service inventory-service orders-service payments-service notifications-service; do nest build $app || exit 1; done",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest",
+    "test:e2e": "jest --config tests/e2e/jest.config.js --runInBand",
+    "lint:arch": "depcruise apps libs --config .dependency-cruiser.cjs",
+    "metrics:static": "bash metrics/static/run.sh",
+    "up:monolith": "docker compose -p shop-monolith -f infra/compose.base.yml -f infra/compose.monolith.yml up -d --build --wait",
+    "down:monolith": "docker compose -p shop-monolith -f infra/compose.base.yml -f infra/compose.monolith.yml down -v --remove-orphans",
+    "up:micro": "docker compose -p shop-micro -f infra/compose.base.yml -f infra/compose.microservices.yml up -d --build --wait",
+    "down:micro": "docker compose -p shop-micro -f infra/compose.base.yml -f infra/compose.microservices.yml down -v --remove-orphans"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.2.12",
+    "@nestjs/core": "11.2.12",
+    "@nestjs/platform-express": "11.2.12",
+    "@nestjs/typeorm": "11.0.3",
+    "amqp-connection-manager": "5.0.1",
+    "amqplib": "2.4.3",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
+    "pg": "8.23.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "typeorm": "0.3.31",
+    "undici": "8.14.0"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "11.0.24",
+    "@nestjs/schematics": "11.1.0",
+    "@nestjs/testing": "11.2.12",
+    "@types/jest": "29.5.14",
+    "@types/node": "24.19.4",
+    "dependency-cruiser": "18.9.0",
+    "eslint": "10.16.0",
+    "jest": "29.7.0",
+    "jscpd": "5.4.3",
+    "ts-jest": "29.4.15",
+    "ts-loader": "9.6.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

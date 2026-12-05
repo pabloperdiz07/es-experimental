@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.venv/
+__pycache__/
+results/raw/
+analysis/out/
+metrics/static/out/
+metrics/static/.bin/
+.estado-maquina/

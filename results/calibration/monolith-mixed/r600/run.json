@@ -1,0 +1,63 @@
+{
+  "arch": "monolith",
+  "scenario": "mixed",
+  "rate": 600,
+  "rep": 0,
+  "warmup_s": 10,
+  "duration_s": 30,
+  "status": "ok",
+  "images": {
+    "monolith": "sha256:1135e79a45f0e142fcabdcc08e52d9f2808b1296f3238b8e153697582e5dc1f7"
+  },
+  "t_infra_start": 1796357337.6439328,
+  "t_app_start": 1796357339.0635517,
+  "t_app_ready": 1796357340.9633348,
+  "startup_s": 1.8997831344604492,
+  "boot": [
+    {
+      "event": "ready",
+      "app": "monolith",
+      "pid": 15,
+      "uptimeMs": 426
+    },
+    {
+      "event": "ready",
+      "app": "monolith",
+      "pid": 17,
+      "uptimeMs": 425
+    },
+    {
+      "event": "ready",
+      "app": "monolith",
+      "pid": 16,
+      "uptimeMs": 435
+    },
+    {
+      "event": "ready",
+      "app": "monolith",
+      "pid": 18,
+      "uptimeMs": 462
+    }
+  ],
+  "t_idle_start": 1796357342.9144201,
+  "t_k6_start": 1796357352.9146473,
+  "t_k6_end": 1796357393.9796999,
+  "k6_exit_code": 0,
+  "k6_line": "rate=600/s reqs=18001 p50=1.6ms p95=5.2ms p99=6.5ms erro=0.00% descartadas=0",
+  "window": [
+    1796357363.742,
+    1796357393.742
+  ],
+  "consistency": {
+    "settle_s": 0.17029404640197754,
+    "orders": 1738,
+    "pending": 0,
+    "paid": 1559,
+    "cancelled": 179,
+    "ms_p50": 2.6479999999999997,
+    "ms_p95": 3.7377499999999992,
+    "ms_p99": 4.580669999999999,
+    "ms_avg": 2.567728423475259,
+    "ms_max": 6.275
+  }
+}

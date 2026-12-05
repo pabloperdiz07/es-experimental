@@ -1,0 +1,44 @@
+# Tratamento A: monólito modular. Um container com 4 CPUs e 4 workers (node:cluster), um banco com um schema por módulo.
+services:
+  postgres:
+    environment:
+      DB_LAYOUT: monolith
+
+  monolith:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      args:
+        APP: monolith
+    image: shop/monolith:latest
+    init: true
+    environment:
+      PORT: "3000"
+      WORKERS: "4"
+      DB_HOST: postgres
+      DB_NAME: shop
+      DB_USER: shop
+      DB_PASSWORD: shop
+      DB_POOL_SIZE: "10" # 4 workers × 10 = 40 conexões (mesmo total dos microsserviços)
+      LOG_LEVEL: ${LOG_LEVEL:-warn}
+      PAYMENT_DELAY_MS: ${PAYMENT_DELAY_MS:-0}
+    cpuset: "${CPUSET_APP:-4-11}"
+    cpus: 4
+    mem_limit: 2g
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+      start_interval: 250ms
+
+  gateway:
+    volumes:
+      - ./nginx/monolith.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      monolith:
+        condition: service_healthy

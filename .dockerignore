@@ -1,0 +1,10 @@
+node_modules
+dist
+results
+analysis
+metrics
+bench
+docs
+tests
+.venv
+**/*.spec.ts

@@ -1,0 +1,9 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../../dist/apps/microservices/inventory-service",
+    "types": ["node"]
+  },
+  "include": ["src/**/*", "../../../libs/**/*"],
+  "exclude": ["node_modules", "dist", "**/*.spec.ts", "../../../libs/**/*.spec.ts"]
+}

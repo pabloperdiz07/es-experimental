@@ -1,0 +1,2 @@
+rate=1200/s reqs=51896 p50=754.5ms p95=1048.0ms p99=1087.1ms erro=0.00% descartadas=2104
+time="2026-12-05T11:37:09Z" level=warning msg="Insufficient VUs, reached 1200 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=measure
